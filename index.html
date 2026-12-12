@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Промпт Генератор — за DJ Post, Reel & Story</title>
 
-    <!-- Google Font: Inter -->
+    <!-- Google Fonts: Inter + Canvas-Design Museum Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS via CDN (Wix.com Embed HTML iFrame compatible) -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -19,6 +19,10 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        display: ['Bricolage Grotesque', 'Inter', 'sans-serif'],
+                        condensed: ['Big Shoulders Display', 'Inter', 'sans-serif'],
+                        editorial: ['Instrument Serif', 'Georgia', 'serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
                     },
                     colors: {
                         studio: {
@@ -43,6 +47,12 @@
     <style>
         html {
             color-scheme: dark;
+        }
+        .studio-grid-bg {
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+            background-size: 36px 36px;
         }
         @keyframes fadeSlideIn {
             from { opacity: 0; transform: translateY(6px); }
@@ -87,7 +97,7 @@
         }
     </style>
 </head>
-<body id="top" class="bg-[#0f1117] text-slate-200 font-sans min-h-screen antialiased selection:bg-[#6366f1] selection:text-white">
+<body id="top" class="bg-[#0f1117] studio-grid-bg text-slate-200 font-sans min-h-screen antialiased selection:bg-[#6366f1] selection:text-white">
 
     <!-- Single-Column Sequential Container (max-w-5xl) -->
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
@@ -106,7 +116,7 @@
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-300 via-violet-300 to-cyan-300 bg-clip-text text-transparent">
+                            <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-300 via-violet-300 to-cyan-300 bg-clip-text text-transparent">
                                 AI Промпт Генератор — за DJ Post, Reel & Story
                             </h1>
                             <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
@@ -238,6 +248,23 @@
                     </div>
                 </div>
 
+                <!-- Optional Local Reference Photo for Live Canvas Preview -->
+                <div class="pt-3 border-t border-[#262b38] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-medium text-cyan-300">📷 Снимка на диджея за жив Canvas преглед (по избор, остава само във вашия браузър)</p>
+                        <p id="refPhotoFileName" class="text-[11px] text-slate-400 mt-0.5">Няма прикачена снимка — в макета се показва стилизиран силует</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <input id="refPreviewUpload" type="file" accept="image/*" class="hidden" onchange="handleRefImageUpload(event)">
+                        <button type="button" onclick="document.getElementById('refPreviewUpload').click()" class="px-3.5 py-2 rounded-xl bg-[#1f2430] hover:bg-[#232838] border border-[#06b6d4]/40 hover:border-[#06b6d4] text-cyan-200 text-xs font-semibold transition cursor-pointer active:scale-[0.98]">
+                            🖼️ Зареди снимка
+                        </button>
+                        <button id="clearRefPhotoBtn" type="button" onclick="clearRefImageUpload()" class="hidden px-3 py-2 rounded-xl bg-[#1f2430] hover:bg-red-500/15 border border-[#262b38] hover:border-red-500/40 text-slate-300 hover:text-red-300 text-xs font-semibold transition cursor-pointer">
+                            ✕ Премахни
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Per-section Free-Text Field -->
                 <div class="pt-3 border-t border-[#262b38] space-y-1.5">
                     <label for="custom_ref_dj" class="block text-xs font-medium text-cyan-300">
@@ -361,9 +388,13 @@
                         <label for="posterLayout" class="block text-xs font-medium text-slate-300 mb-1.5">Композиция и графична мрежа</label>
                         <select id="posterLayout" onchange="onParamChange()" class="w-full rounded-xl bg-[#1f2430] border border-[#262b38] px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#8b5cf6] focus:ring-1 focus:ring-[#8b5cf6] transition"></select>
                     </div>
-                    <div class="sm:col-span-2 lg:col-span-2">
+                    <div>
                         <label for="posterTexture" class="block text-xs font-medium text-slate-300 mb-1.5">Печатна текстура, хартия и графични елементи</label>
                         <select id="posterTexture" onchange="onParamChange()" class="w-full rounded-xl bg-[#1f2430] border border-[#262b38] px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#8b5cf6] focus:ring-1 focus:ring-[#8b5cf6] transition"></select>
+                    </div>
+                    <div>
+                        <label for="designPhilosophy" class="block text-xs font-medium text-violet-300 mb-1.5">🏛️ Дизайн философия (Canvas-Design)</label>
+                        <select id="designPhilosophy" onchange="onParamChange()" class="w-full rounded-xl bg-[#1f2430] border border-[#8b5cf6]/35 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-[#8b5cf6] focus:ring-1 focus:ring-[#8b5cf6] transition"></select>
                     </div>
                 </div>
 
@@ -582,49 +613,82 @@
                         <span><strong>Съвет за работа със снимка:</strong> Прикачете снимката на диджея в избрания генератор (Nano Banana, ChatGPT, Flux.1 Pro или Midjourney v6) и поставете този готов скрипт.</span>
                     </div>
 
-                    <!-- Editable Real-Time Prompt Output -->
-                    <div>
-                        <textarea
-                            id="promptOutput"
-                            rows="7"
-                            oninput="handleManualEdit()"
-                            placeholder="Изберете параметри или бърз шаблон — готовият скрипт за плаката ще се появи тук..."
-                            class="w-full rounded-xl bg-[#0f1117] border border-[#262b38] focus:border-[#06b6d4] focus:ring-1 focus:ring-[#06b6d4] focus:outline-none p-4 text-sm sm:text-[15px] text-slate-100 placeholder-slate-500 font-mono leading-relaxed resize-y transition"
-                        ></textarea>
-                    </div>
+                    <!-- Live Canvas Poster Blueprint Studio + Prompt Output Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-                    <!-- Counters & Action Buttons -->
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 text-xs text-slate-400 bg-[#1f2430] border border-[#262b38] rounded-xl px-4 py-2.5 justify-center sm:justify-start">
-                            <span>Думи: <strong id="wordCount" class="text-[#06b6d4] font-mono">0</strong></span>
-                            <span class="text-[#262b38]">|</span>
-                            <span>Символи: <strong id="charCount" class="text-indigo-300 font-mono">0</strong></span>
+                        <!-- Left: Live Canvas-Design Blueprint Preview -->
+                        <div class="lg:col-span-5 bg-[#0f1117] border border-[#262b38] rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-200">Жив Canvas Макет</span>
+                                </div>
+                                <span id="canvasPhilosophyTag" class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-[#181b24] border border-[#262b38] text-violet-300">
+                                    BLUEPRINT
+                                </span>
+                            </div>
+
+                            <div class="relative flex items-center justify-center bg-[#090b10] border border-[#1f2430] rounded-xl p-3 min-h-[280px]">
+                                <canvas id="posterBlueprintCanvas" class="max-w-full max-h-[420px] w-auto h-auto rounded-lg shadow-2xl shadow-black/80"></canvas>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                <label class="inline-flex items-center gap-2 text-[11px] text-slate-400 cursor-pointer select-none">
+                                    <input id="canvasGridToggle" type="checkbox" checked onchange="renderPosterCanvas()" class="rounded border-[#262b38] bg-[#1f2430] text-[#06b6d4] focus:ring-[#06b6d4]">
+                                    <span>Координатна мрежа</span>
+                                </label>
+                                <button type="button" onclick="downloadCanvasPng()" class="px-3.5 py-2 rounded-xl bg-[#1f2430] hover:bg-[#232838] border border-[#8b5cf6]/40 hover:border-[#8b5cf6] text-violet-200 hover:text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer active:scale-[0.98]">
+                                    <span>⬇️ Свали PNG макет</span>
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                            <button
-                                type="button"
-                                onclick="resetCurrentMode()"
-                                class="px-4 py-3 rounded-xl bg-[#1f2430] hover:bg-[#232838] border border-[#262b38] hover:border-red-500/40 text-slate-300 hover:text-red-300 font-semibold text-xs sm:text-sm transition cursor-pointer active:scale-[0.98]"
-                            >
-                                🔄 Изчисти / Нулирай
-                            </button>
-                            <button
-                                id="animatePosterBtn"
-                                type="button"
-                                onclick="openAnimatePanel()"
-                                class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500/20 via-cyan-500/20 to-indigo-500/20 hover:from-emerald-500/30 hover:via-cyan-500/30 hover:to-indigo-500/30 border border-emerald-400/50 hover:border-emerald-300 text-emerald-200 hover:text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-950/30 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
-                            >
-                                <span>🎬 Анимирай</span>
-                            </button>
-                            <button
-                                id="copyPromptBtn"
-                                type="button"
-                                onclick="copyTextWixSafe('promptOutput', 'copyPromptBtn', '📋 Копирай скрипта')"
-                                class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#6366f1] via-[#8b5cf6] to-[#06b6d4] hover:brightness-110 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
-                            >
-                                <span>📋 Копирай скрипта</span>
-                            </button>
+                        <!-- Right: Editable Real-Time Prompt Output & Controls -->
+                        <div class="lg:col-span-7 space-y-4">
+                            <div>
+                                <textarea
+                                    id="promptOutput"
+                                    rows="12"
+                                    oninput="handleManualEdit()"
+                                    placeholder="Изберете параметри или бърз шаблон — готовият скрипт за плаката ще се появи тук..."
+                                    class="w-full rounded-xl bg-[#0f1117] border border-[#262b38] focus:border-[#06b6d4] focus:ring-1 focus:ring-[#06b6d4] focus:outline-none p-4 text-sm sm:text-[15px] text-slate-100 placeholder-slate-500 font-mono leading-relaxed resize-y transition"
+                                ></textarea>
+                            </div>
+
+                            <!-- Counters & Action Buttons -->
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 text-xs text-slate-400 bg-[#1f2430] border border-[#262b38] rounded-xl px-4 py-2.5 justify-center sm:justify-start">
+                                    <span>Думи: <strong id="wordCount" class="text-[#06b6d4] font-mono">0</strong></span>
+                                    <span class="text-[#262b38]">|</span>
+                                    <span>Символи: <strong id="charCount" class="text-indigo-300 font-mono">0</strong></span>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                                    <button
+                                        type="button"
+                                        onclick="resetCurrentMode()"
+                                        class="px-4 py-3 rounded-xl bg-[#1f2430] hover:bg-[#232838] border border-[#262b38] hover:border-red-500/40 text-slate-300 hover:text-red-300 font-semibold text-xs sm:text-sm transition cursor-pointer active:scale-[0.98]"
+                                    >
+                                        🔄 Изчисти
+                                    </button>
+                                    <button
+                                        id="animatePosterBtn"
+                                        type="button"
+                                        onclick="openAnimatePanel()"
+                                        class="px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-500/20 via-cyan-500/20 to-indigo-500/20 hover:from-emerald-500/30 hover:via-cyan-500/30 hover:to-indigo-500/30 border border-emerald-400/50 hover:border-emerald-300 text-emerald-200 hover:text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-950/30 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                                    >
+                                        <span>🎬 Анимирай</span>
+                                    </button>
+                                    <button
+                                        id="copyPromptBtn"
+                                        type="button"
+                                        onclick="copyTextWixSafe('promptOutput', 'copyPromptBtn', '📋 Копирай скрипта')"
+                                        class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#6366f1] via-[#8b5cf6] to-[#06b6d4] hover:brightness-110 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                                    >
+                                        <span>📋 Копирай скрипта</span>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -1016,6 +1080,15 @@
                 { id: 'glossy_foil_emboss', label: 'Гланцов печат със златно / сребърно фолио', en: 'luxurious glossy print finish with metallic foil stamping accents', bg: 'гланцов печат със златно / сребърно фолио' },
                 { id: 'scratched_vinyl_sleeve', label: 'Винтидж обложка на плоча с леко износване по ръбовете', en: 'vintage vinyl record sleeve texture with subtle ring-wear and analog charm', bg: 'винтидж обложка на плоча с леко износване по ръбовете' },
                 { id: 'chrome_glass_overlay', label: 'Стъклени пречупвания и светлинни бликове', en: 'sleek glass prism overlays and subtle optical light leaks', bg: 'стъклени пречупвания и светлинни бликове' }
+            ],
+            designPhilosophy: [
+                { id: '', label: '— Без / По избор —', en: '', bg: '' },
+                { id: 'nocturnal_cartography', label: 'Нощна картография (Координати, вълни, оптична прецизност)', en: 'guided by the "Nocturnal Cartography" visual philosophy: obsidian negative space scored by hairline coordinate markers, acoustic wave harmonics, museum-grade spatial discipline, and zero overlapping elements', bg: 'философия „Нощна картография“: обсидианово негативно пространство, фини координатни маркери, звукови вълни и музейна пространствена прецизност без припокриване' },
+                { id: 'concrete_poetry', label: 'Бетонна поезия (Монументални форми и скулптурна типография)', en: 'guided by the "Concrete Poetry" visual philosophy: monumental geometric weight, sculptural oversized headline tension, raw architectural balance, and master-level visual craftsmanship', bg: 'философия „Бетонна поезия“: монументални геометрични форми, скулптурна типография и силен архитектурен баланс' },
+                { id: 'chromatic_language', label: 'Хроматичен език (Калибрирани цветови зони и минимални етикети)', en: 'guided by the "Chromatic Language" visual philosophy: painstakingly calibrated color fields acting as the primary visual signal system with restrained micro-scale technical labels', bg: 'философия „Хроматичен език“: прецизно калибрирани цветови зони и минималистични технически етикети' },
+                { id: 'geometric_silence', label: 'Геометрична тишина (Швейцарска мрежа и много въздух)', en: 'guided by the "Geometric Silence" visual philosophy: strict Swiss modular alignment, vast breathing room, deliberate restraint, and razor-sharp hierarchy', bg: 'философия „Геометрична тишина“: строга швейцарска мрежа, щедро негативно пространство и кристална йерархия' },
+                { id: 'analog_meditation', label: 'Аналогова медитация (Хартиено зърно, мастило и тактилен ритъм)', en: 'guided by the "Analog Meditation" visual philosophy: tactile archival paper grain, organic ink bleed, quiet atmospheric depth, and restrained editorial poise', bg: 'философия „Аналогова медитация“: тактилна хартиена текстура, органично мастило и тиха атмосферна дълбочина' },
+                { id: 'liquid_monolith', label: 'Течен монолит (Скулптурен хром и светлинна рефракция)', en: 'guided by the "Liquid Monolith" visual philosophy: hyperreal sculpted liquid chrome forms, optical prism refraction, deep velvet shadows, and museum-quality polish', bg: 'философия „Течен монолит“: скулптурни форми от течен хром, оптична рефракция и кадифени сенки' }
             ],
 
             // --- 3. TYPOGRAPHY STYLES & PLACEMENT (EXPANDED) ---
@@ -2164,13 +2237,14 @@
                 if (customHero) subjectParts.push(customHero);
             }
 
-            // 2. Poster graphic style section
+            // 2. Poster graphic style & design philosophy section
             const styleParts = [
                 getSelectedOption('posterTrend', lang),
                 getSelectedOption('musicGenre', lang),
                 getSelectedOption('posterPalette', lang),
                 getSelectedOption('posterLayout', lang),
                 getSelectedOption('posterTexture', lang),
+                getSelectedOption('designPhilosophy', lang),
                 getFreeText('custom_poster_style', lang)
             ].filter(Boolean);
 
@@ -2223,6 +2297,7 @@
             if (!hasContent) {
                 outEl.value = '';
                 updateCounters('promptOutput', 'wordCount', 'charCount');
+                renderPosterCanvas();
                 return;
             }
 
@@ -2334,6 +2409,7 @@
 
             outEl.value = prompt;
             updateCounters('promptOutput', 'wordCount', 'charCount');
+            renderPosterCanvas();
 
             const animPanel = document.getElementById('animateVideoPanel');
             if (animPanel && !animPanel.classList.contains('hidden')) {
@@ -2404,7 +2480,7 @@
             };
 
             const sharedFields = [
-                'posterTrend', 'musicGenre', 'posterPalette', 'posterLayout', 'posterTexture',
+                'posterTrend', 'musicGenre', 'posterPalette', 'posterLayout', 'posterTexture', 'designPhilosophy',
                 'typoStyle', 'typoPlacement', 'clubEnvironment', 'stageLighting', 'atmosphereVfx', 'cameraOptics'
             ];
 
@@ -2465,6 +2541,7 @@
             document.getElementById('aspectRatio').value = '4:5';
             document.getElementById('outputLang').value = 'en';
 
+            clearRefImageUpload(true);
             activePresetKey = null;
             closeAnimatePanel();
             renderPresets();
@@ -2869,12 +2946,686 @@
             }
         }
 
+        /**
+         * =============================================================
+         * LIVE CANVAS-DESIGN POSTER BLUEPRINT STUDIO
+         * =============================================================
+         */
+        let uploadedRefImage = null;
+        let uploadedRefObjectUrl = null;
+
+        function handleRefImageUpload(event) {
+            const file = event && event.target && event.target.files && event.target.files[0];
+            if (!file) return;
+
+            if (uploadedRefObjectUrl) {
+                URL.revokeObjectURL(uploadedRefObjectUrl);
+                uploadedRefObjectUrl = null;
+            }
+
+            const url = URL.createObjectURL(file);
+            uploadedRefObjectUrl = url;
+            const img = new Image();
+            img.onload = () => {
+                uploadedRefImage = img;
+                const nameEl = document.getElementById('refPhotoFileName');
+                const clearBtn = document.getElementById('clearRefPhotoBtn');
+                if (nameEl) nameEl.textContent = `Заредена снимка: ${file.name}`;
+                if (clearBtn) clearBtn.classList.remove('hidden');
+                renderPosterCanvas();
+                showToast('🖼️ Снимката е заредена в Canvas макета.');
+            };
+            img.onerror = () => {
+                clearRefImageUpload(true);
+                showToast('Неуспешно зареждане на изображението.');
+            };
+            img.src = url;
+        }
+
+        function clearRefImageUpload(silent = false) {
+            if (uploadedRefObjectUrl) {
+                URL.revokeObjectURL(uploadedRefObjectUrl);
+                uploadedRefObjectUrl = null;
+            }
+            uploadedRefImage = null;
+            const input = document.getElementById('refPreviewUpload');
+            if (input) input.value = '';
+            const nameEl = document.getElementById('refPhotoFileName');
+            if (nameEl) nameEl.textContent = 'Няма прикачена снимка — в макета се показва стилизиран силует';
+            const clearBtn = document.getElementById('clearRefPhotoBtn');
+            if (clearBtn) clearBtn.classList.add('hidden');
+            renderPosterCanvas();
+            if (!silent) showToast('Снимката е премахната от Canvas макета.');
+        }
+
+        const CANVAS_PALETTES = {
+            default: { bg1: '#0d1018', bg2: '#151926', primary: '#06b6d4', secondary: '#8b5cf6', accent: '#6366f1', text: '#f8fafc', muted: '#94a3b8' },
+            luxury_black_gold: { bg1: '#090807', bg2: '#1a140b', primary: '#f5c451', secondary: '#b98324', accent: '#ffe599', text: '#fff8e7', muted: '#c7b07b' },
+            acid_green_black: { bg1: '#060907', bg2: '#0c1710', primary: '#84ff2e', secondary: '#d4d8e2', accent: '#22c55e', text: '#f3ffe6', muted: '#94a3b8' },
+            swiss_bw_orange: { bg1: '#0d0d0d', bg2: '#1b1b1b', primary: '#ff5500', secondary: '#f5f5f5', accent: '#ff7b33', text: '#ffffff', muted: '#a3a3a3' },
+            cyber_cyan_magenta: { bg1: '#090918', bg2: '#1b0f2e', primary: '#06e7f5', secondary: '#f4259c', accent: '#8b5cf6', text: '#f8fafc', muted: '#a5b4fc' },
+            blood_red_noir: { bg1: '#0b0809', bg2: '#23090e', primary: '#ff2442', secondary: '#991b1b', accent: '#fca5a5', text: '#fff1f2', muted: '#a1a1aa' },
+            royal_purple_silver: { bg1: '#0b0816', bg2: '#1d1238', primary: '#a855f7', secondary: '#e2e8f0', accent: '#c084fc', text: '#faf5ff', muted: '#cbd5e1' },
+            emerald_gold_dark: { bg1: '#05110d', bg2: '#0b241b', primary: '#10b981', secondary: '#fbbf24', accent: '#34d399', text: '#ecfdf5', muted: '#a7f3d0' },
+            ruby_pink_chrome: { bg1: '#12070e', bg2: '#290d20', primary: '#fb3778', secondary: '#e2e8f0', accent: '#f472b6', text: '#fff1f7', muted: '#e5a3c4' },
+            warm_amber_noir: { bg1: '#0e0a07', bg2: '#24170c', primary: '#f59e0b', secondary: '#d97706', accent: '#fcd34d', text: '#fffbeb', muted: '#d6bfa3' }
+        };
+
+        const CANVAS_DIMENSIONS = {
+            '4:5': { w: 800, h: 1000 },
+            '9:16': { w: 720, h: 1280 },
+            '2:3': { w: 800, h: 1200 },
+            '1:1': { w: 900, h: 900 },
+            '16:9': { w: 1280, h: 720 }
+        };
+
+        function fitCanvasFont(ctx, text, maxWidth, startSize, minSize, fontTemplate) {
+            let size = startSize;
+            while (size > minSize) {
+                ctx.font = fontTemplate.replace('{size}', String(size));
+                if (ctx.measureText(text).width <= maxWidth) break;
+                size -= 2;
+            }
+            ctx.font = fontTemplate.replace('{size}', String(size));
+            return size;
+        }
+
+        function drawCoverImage(ctx, img, x, y, w, h) {
+            const imgRatio = img.width / img.height;
+            const boxRatio = w / h;
+            let sx = 0, sy = 0, sw = img.width, sh = img.height;
+            if (imgRatio > boxRatio) {
+                sw = img.height * boxRatio;
+                sx = (img.width - sw) / 2;
+            } else {
+                sh = img.width / boxRatio;
+                sy = (img.height - sh) / 2;
+            }
+            ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+        }
+
+        function drawRegistrationCross(ctx, x, y, size, color) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x - size, y);
+            ctx.lineTo(x + size, y);
+            ctx.moveTo(x, y - size);
+            ctx.lineTo(x, y + size);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawStylizedDjSilhouette(ctx, cx, cy, scale, pal, withTurntables) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+
+            // Ambient halo behind DJ
+            const halo = ctx.createRadialGradient(0, -60, 10, 0, -60, 210);
+            halo.addColorStop(0, pal.primary + '55');
+            halo.addColorStop(0.55, pal.secondary + '22');
+            halo.addColorStop(1, 'transparent');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(0, -60, 210, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Shoulders & Torso
+            const bodyGrad = ctx.createLinearGradient(0, -140, 0, 140);
+            bodyGrad.addColorStop(0, '#1e2433');
+            bodyGrad.addColorStop(1, '#090b10');
+            ctx.fillStyle = bodyGrad;
+            ctx.strokeStyle = pal.primary;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-125, 130);
+            ctx.quadraticCurveTo(-115, 25, -45, 5);
+            ctx.lineTo(45, 5);
+            ctx.quadraticCurveTo(115, 25, 125, 130);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Head & Headphones arc
+            ctx.fillStyle = '#111520';
+            ctx.beginPath();
+            ctx.arc(0, -52, 44, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Headphones band & cups
+            ctx.strokeStyle = pal.secondary;
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(0, -56, 52, Math.PI * 1.05, Math.PI * 1.95);
+            ctx.stroke();
+
+            ctx.fillStyle = pal.primary;
+            ctx.fillRect(-58, -66, 14, 34);
+            ctx.fillRect(44, -66, 14, 34);
+
+            // Booth / CDJ Decks
+            if (withTurntables) {
+                ctx.fillStyle = '#0d1018';
+                ctx.strokeStyle = pal.primary + 'aa';
+                ctx.lineWidth = 2;
+                ctx.fillRect(-170, 95, 340, 62);
+                ctx.strokeRect(-170, 95, 340, 62);
+
+                // Dual Jog Wheels
+                [-105, 105].forEach((jx) => {
+                    ctx.beginPath();
+                    ctx.arc(jx, 126, 22, 0, Math.PI * 2);
+                    ctx.strokeStyle = pal.primary;
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(jx, 126, 8, 0, Math.PI * 2);
+                    ctx.fillStyle = pal.secondary;
+                    ctx.fill();
+                });
+
+                // Mixer Fader Bars
+                for (let i = -2; i <= 2; i++) {
+                    const bx = i * 16;
+                    ctx.fillStyle = i % 2 === 0 ? pal.primary : pal.secondary;
+                    ctx.fillRect(bx - 3, 112, 6, 28);
+                }
+            }
+            ctx.restore();
+        }
+
+        function drawGraphicCenterpiece(ctx, cx, cy, scale, pal, centerpiece) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+
+            if (centerpiece === 'vinyl_turntable_macro') {
+                for (let r = 155; r >= 48; r -= 16) {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, r, 0, Math.PI * 2);
+                    ctx.strokeStyle = r === 155 ? pal.primary : 'rgba(255,255,255,0.16)';
+                    ctx.lineWidth = r === 155 ? 3 : 1.2;
+                    ctx.stroke();
+                }
+                const labelGrad = ctx.createRadialGradient(0, 0, 5, 0, 0, 44);
+                labelGrad.addColorStop(0, pal.primary);
+                labelGrad.addColorStop(1, pal.secondary);
+                ctx.fillStyle = labelGrad;
+                ctx.beginPath();
+                ctx.arc(0, 0, 44, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = pal.bg1;
+                ctx.beginPath();
+                ctx.arc(0, 0, 10, 0, Math.PI * 2);
+                ctx.fill();
+                // Tonearm
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.moveTo(145, -135);
+                ctx.lineTo(95, 55);
+                ctx.lineTo(68, 72);
+                ctx.stroke();
+            } else if (centerpiece === 'disco_ball_shatter') {
+                for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
+                    ctx.strokeStyle = pal.primary + '44';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(Math.cos(a) * 110, Math.sin(a) * 110);
+                    ctx.lineTo(Math.cos(a) * 260, Math.sin(a) * 260);
+                    ctx.stroke();
+                }
+                const ballGrad = ctx.createRadialGradient(-35, -35, 10, 0, 0, 115);
+                ballGrad.addColorStop(0, '#ffffff');
+                ballGrad.addColorStop(0.5, pal.secondary);
+                ballGrad.addColorStop(1, pal.bg1);
+                ctx.fillStyle = ballGrad;
+                ctx.beginPath();
+                ctx.arc(0, 0, 112, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+                ctx.lineWidth = 1.2;
+                for (let y = -90; y <= 90; y += 22) {
+                    const rx = Math.sqrt(Math.max(0, 112 * 112 - y * y));
+                    ctx.beginPath();
+                    ctx.moveTo(-rx, y);
+                    ctx.lineTo(rx, y);
+                    ctx.stroke();
+                }
+            } else if (centerpiece === 'golden_crown_champagne') {
+                ctx.fillStyle = pal.primary;
+                ctx.strokeStyle = pal.accent;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(-115, 65);
+                ctx.lineTo(-135, -55);
+                ctx.lineTo(-55, 5);
+                ctx.lineTo(0, -90);
+                ctx.lineTo(55, 5);
+                ctx.lineTo(135, -55);
+                ctx.lineTo(115, 65);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else if (centerpiece === 'modular_synth_wires' || centerpiece === 'cdj_mixer_macro') {
+                ctx.strokeStyle = pal.primary;
+                ctx.lineWidth = 3;
+                ctx.strokeRect(-155, -100, 310, 200);
+                ctx.beginPath();
+                for (let x = -140; x <= 140; x += 6) {
+                    const y = Math.sin(x * 0.08) * 42 * Math.cos(x * 0.02);
+                    if (x === -140) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = pal.secondary;
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            } else if (centerpiece === 'pure_typo_hero') {
+                ctx.strokeStyle = pal.primary + '55';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(-150, -150, 300, 300);
+                ctx.beginPath();
+                ctx.moveTo(-150, -150);
+                ctx.lineTo(150, 150);
+                ctx.moveTo(150, -150);
+                ctx.lineTo(-150, 150);
+                ctx.stroke();
+            } else {
+                // liquid_chrome_sculpture / cyber_mask_helmet / default
+                const orbGrad = ctx.createRadialGradient(-45, -45, 12, 0, 0, 130);
+                orbGrad.addColorStop(0, '#ffffff');
+                orbGrad.addColorStop(0.28, pal.primary);
+                orbGrad.addColorStop(0.7, pal.secondary);
+                orbGrad.addColorStop(1, pal.bg1);
+                ctx.fillStyle = orbGrad;
+                ctx.beginPath();
+                ctx.arc(0, 0, 118, 0, Math.PI * 2);
+                ctx.fill();
+
+                for (let i = 1; i <= 3; i++) {
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 120 + i * 24, 38 + i * 10, (i - 1) * 0.45, 0, Math.PI * 2);
+                    ctx.strokeStyle = i % 2 === 0 ? pal.secondary + '99' : pal.primary + 'bb';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+            }
+            ctx.restore();
+        }
+
+        function renderPosterCanvas() {
+            const canvas = document.getElementById('posterBlueprintCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const ratio = (document.getElementById('aspectRatio') && document.getElementById('aspectRatio').value) || '4:5';
+            const dims = CANVAS_DIMENSIONS[ratio] || CANVAS_DIMENSIONS['4:5'];
+            if (canvas.width !== dims.w || canvas.height !== dims.h) {
+                canvas.width = dims.w;
+                canvas.height = dims.h;
+            }
+            const W = dims.w;
+            const H = dims.h;
+
+            const paletteKey = (document.getElementById('posterPalette') && document.getElementById('posterPalette').value) || '';
+            const pal = CANVAS_PALETTES[paletteKey] || CANVAS_PALETTES.default;
+            const philosophy = (document.getElementById('designPhilosophy') && document.getElementById('designPhilosophy').value) || '';
+            const lighting = (document.getElementById('stageLighting') && document.getElementById('stageLighting').value) || '';
+            const vfx = (document.getElementById('atmosphereVfx') && document.getElementById('atmosphereVfx').value) || '';
+            const layout = (document.getElementById('posterLayout') && document.getElementById('posterLayout').value) || '';
+            const typoStyle = (document.getElementById('typoStyle') && document.getElementById('typoStyle').value) || '';
+            const typoPlacement = (document.getElementById('typoPlacement') && document.getElementById('typoPlacement').value) || '';
+            const typoClean = (document.getElementById('typoCleanOption') && document.getElementById('typoCleanOption').value) || 'render_exact';
+            const showGrid = !!(document.getElementById('canvasGridToggle') && document.getElementById('canvasGridToggle').checked);
+
+            const djName = (document.getElementById('djNameText') && document.getElementById('djNameText').value.trim()) || '';
+            const eventTitle = (document.getElementById('eventTitleText') && document.getElementById('eventTitleText').value.trim()) || '';
+            const eventMeta = (document.getElementById('eventMetaText') && document.getElementById('eventMetaText').value.trim()) || '';
+
+            const phiTag = document.getElementById('canvasPhilosophyTag');
+            if (phiTag) {
+                const tagMap = {
+                    nocturnal_cartography: 'CARTOGRAPHY',
+                    concrete_poetry: 'CONCRETE POETRY',
+                    chromatic_language: 'CHROMATIC',
+                    geometric_silence: 'SILENCE GRID',
+                    analog_meditation: 'ANALOG ZINE',
+                    liquid_monolith: 'MONOLITH'
+                };
+                phiTag.textContent = tagMap[philosophy] || `${ratio} BLUEPRINT`;
+            }
+
+            // Check if completely blank state
+            const hasAnySelection = Boolean(
+                paletteKey || philosophy || lighting || vfx || layout || typoStyle || typoPlacement ||
+                djName || eventTitle || eventMeta || uploadedRefImage ||
+                (document.getElementById('posterTrend') && document.getElementById('posterTrend').value) ||
+                (document.getElementById('clubEnvironment') && document.getElementById('clubEnvironment').value) ||
+                (document.getElementById('refLikeness') && document.getElementById('refLikeness').value) ||
+                (document.getElementById('djArchetype') && document.getElementById('djArchetype').value) ||
+                (document.getElementById('graphicCenterpiece') && document.getElementById('graphicCenterpiece').value)
+            );
+
+            // 1. Base Backdrop
+            const bgGrad = ctx.createLinearGradient(0, 0, W * 0.25, H);
+            bgGrad.addColorStop(0, pal.bg2);
+            bgGrad.addColorStop(0.55, pal.bg1);
+            bgGrad.addColorStop(1, '#06070b');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            if (!hasAnySelection) {
+                // Clean Nocturnal Cartography empty blueprint
+                const pad = 42;
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+                ctx.lineWidth = 1;
+                for (let x = pad; x <= W - pad; x += (W - pad * 2) / 6) {
+                    ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, H - pad); ctx.stroke();
+                }
+                for (let y = pad; y <= H - pad; y += (H - pad * 2) / 8) {
+                    ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+                }
+                ctx.strokeStyle = 'rgba(6, 182, 212, 0.22)';
+                ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+                [120, 190, 260].forEach((r, idx) => {
+                    ctx.beginPath();
+                    ctx.arc(W / 2, H / 2, r, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(139, 92, 246, ${0.22 - idx * 0.05})`;
+                    ctx.stroke();
+                });
+
+                drawRegistrationCross(ctx, pad, pad, 12, '#06b6d4');
+                drawRegistrationCross(ctx, W - pad, pad, 12, '#06b6d4');
+                drawRegistrationCross(ctx, pad, H - pad, 12, '#06b6d4');
+                drawRegistrationCross(ctx, W - pad, H - pad, 12, '#06b6d4');
+
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
+                ctx.font = '500 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`NOCTURNAL CARTOGRAPHY // ${ratio}`, W / 2, H / 2 - 8);
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.font = '400 14px "JetBrains Mono", monospace';
+                ctx.fillText('ИЗБЕРЕТЕ ПАРАМЕТРИ ИЛИ ШАБЛОН', W / 2, H / 2 + 20);
+                return;
+            }
+
+            // 2. Philosophy Spatial Fields
+            if (philosophy === 'chromatic_language') {
+                ctx.fillStyle = pal.primary + '26';
+                ctx.fillRect(W * 0.08, H * 0.08, W * 0.84, H * 0.36);
+                ctx.fillStyle = pal.secondary + '24';
+                ctx.fillRect(W * 0.14, H * 0.48, W * 0.72, H * 0.38);
+            } else if (philosophy === 'concrete_poetry') {
+                ctx.fillStyle = pal.primary + '22';
+                ctx.beginPath();
+                ctx.moveTo(0, H * 0.62);
+                ctx.lineTo(W, H * 0.32);
+                ctx.lineTo(W, H);
+                ctx.lineTo(0, H);
+                ctx.closePath();
+                ctx.fill();
+            } else if (philosophy === 'acoustic_cartography' || philosophy === 'nocturnal_cartography') {
+                for (let r = 90; r <= Math.min(W, H) * 0.48; r += 44) {
+                    ctx.beginPath();
+                    ctx.arc(W / 2, H * 0.48, r, 0, Math.PI * 2);
+                    ctx.strokeStyle = pal.primary + '2b';
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                }
+            }
+
+            // 3. Stage Lighting Beams
+            if (lighting === 'laser_beams_strobe' || lighting === 'cold_white_strobe') {
+                ctx.save();
+                for (let i = -3; i <= 3; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(W / 2 + i * 28, 0);
+                    ctx.lineTo(W / 2 + i * 165, H);
+                    ctx.strokeStyle = i % 2 === 0 ? pal.primary + '40' : pal.secondary + '33';
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+                }
+                ctx.restore();
+            } else if (lighting === 'neon_rim_dual' || lighting === 'led_wall_backlight') {
+                const gL = ctx.createRadialGradient(W * 0.15, H * 0.4, 10, W * 0.15, H * 0.4, W * 0.55);
+                gL.addColorStop(0, pal.primary + '44');
+                gL.addColorStop(1, 'transparent');
+                ctx.fillStyle = gL;
+                ctx.fillRect(0, 0, W, H);
+                const gR = ctx.createRadialGradient(W * 0.85, H * 0.45, 10, W * 0.85, H * 0.45, W * 0.55);
+                gR.addColorStop(0, pal.secondary + '44');
+                gR.addColorStop(1, 'transparent');
+                ctx.fillStyle = gR;
+                ctx.fillRect(0, 0, W, H);
+            } else if (lighting === 'gold_vip_spotlights' || lighting === 'red_noir_strobe' || lighting === 'uv_blacklight_glow') {
+                const spot = ctx.createRadialGradient(W / 2, H * 0.12, 20, W / 2, H * 0.45, W * 0.72);
+                spot.addColorStop(0, pal.primary + '4a');
+                spot.addColorStop(1, 'transparent');
+                ctx.fillStyle = spot;
+                ctx.fillRect(0, 0, W, H);
+            }
+
+            // 4. Subject / Centerpiece
+            const posField = currentMode === 'ref_photo'
+                ? (document.getElementById('refSubjectPosition') && document.getElementById('refSubjectPosition').value)
+                : (document.getElementById('genSubjectPosition') && document.getElementById('genSubjectPosition').value);
+
+            let subjY = H * 0.50;
+            let subjX = W / 2;
+            let subjScale = Math.min(W, H) / 720;
+            if (posField === 'upper_bust' || posField === 'upper_two_thirds') subjY = H * 0.39;
+            else if (posField === 'bottom_anchor_lasers') subjY = H * 0.64;
+            else if (posField === 'offset_asymmetric') subjX = W * 0.62;
+            else if (posField === 'giant_monumental') subjScale *= 1.24;
+
+            if (currentMode === 'ref_photo' && uploadedRefImage) {
+                ctx.save();
+                const refInteg = (document.getElementById('refIntegration') && document.getElementById('refIntegration').value) || '';
+                const refTreat = (document.getElementById('refPhotoTreatment') && document.getElementById('refPhotoTreatment').value) || '';
+                if (refTreat === 'bw_neon_accent' || refTreat === 'halftone_xerox') {
+                    ctx.filter = 'grayscale(100%) contrast(128%)';
+                } else if (refTreat === 'gold_luxury_retouch') {
+                    ctx.filter = 'sepia(35%) saturate(135%) contrast(115%)';
+                }
+
+                if (refInteg === 'vinyl_disc_inset' || posField === 'circular_badge_center') {
+                    const rad = Math.min(W, H) * 0.27;
+                    ctx.beginPath();
+                    ctx.arc(subjX, subjY, rad, 0, Math.PI * 2);
+                    ctx.clip();
+                    drawCoverImage(ctx, uploadedRefImage, subjX - rad, subjY - rad, rad * 2, rad * 2);
+                    ctx.restore();
+                    ctx.beginPath();
+                    ctx.arc(subjX, subjY, rad + 3, 0, Math.PI * 2);
+                    ctx.strokeStyle = pal.primary;
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+                } else if (refInteg === 'framed_hero_window') {
+                    const fw = W * 0.66, fh = H * 0.48;
+                    const fx = (W - fw) / 2, fy = H * 0.22;
+                    ctx.beginPath();
+                    ctx.rect(fx, fy, fw, fh);
+                    ctx.clip();
+                    drawCoverImage(ctx, uploadedRefImage, fx, fy, fw, fh);
+                    ctx.restore();
+                    ctx.strokeStyle = pal.primary;
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(fx, fy, fw, fh);
+                } else {
+                    const pw = W * 0.78, ph = H * 0.66;
+                    const px = subjX - pw / 2, py = subjY - ph / 2;
+                    ctx.globalAlpha = refInteg === 'double_exposure' ? 0.72 : 0.94;
+                    drawCoverImage(ctx, uploadedRefImage, px, py, pw, ph);
+                    ctx.restore();
+                    // Soft bottom & edge gradient blend
+                    const fade = ctx.createLinearGradient(0, py + ph * 0.45, 0, H);
+                    fade.addColorStop(0, 'rgba(9,11,16,0)');
+                    fade.addColorStop(1, pal.bg1);
+                    ctx.fillStyle = fade;
+                    ctx.fillRect(0, py + ph * 0.45, W, H - (py + ph * 0.45));
+                }
+            } else if (currentMode === 'graphic_only') {
+                const cp = (document.getElementById('graphicCenterpiece') && document.getElementById('graphicCenterpiece').value) || 'liquid_chrome_sculpture';
+                drawGraphicCenterpiece(ctx, subjX, subjY, subjScale, pal, cp);
+            } else {
+                const pose = currentMode === 'ref_photo'
+                    ? (document.getElementById('refPoseAction') && document.getElementById('refPoseAction').value)
+                    : (document.getElementById('djGearPose') && document.getElementById('djGearPose').value);
+                const showDecks = pose !== 'editorial_portrait_headphones';
+                drawStylizedDjSilhouette(ctx, subjX, subjY + 25, subjScale, pal, showDecks);
+            }
+
+            // 5. Atmospheric Particles (Sparks, Confetti, Disco Bokeh)
+            if (vfx === 'sparks_pyro' || vfx === 'confetti_shower' || vfx === 'disco_reflections') {
+                ctx.save();
+                for (let i = 0; i < 48; i++) {
+                    const px = ((Math.sin(i * 19.7) + 1) / 2) * W;
+                    const py = ((Math.cos(i * 11.3) + 1) / 2) * H;
+                    const r = 1.5 + (i % 4);
+                    ctx.fillStyle = i % 2 === 0 ? pal.primary + 'aa' : pal.secondary + '99';
+                    ctx.beginPath();
+                    ctx.arc(px, py, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // 6. Poster Layout Frame
+            const pad = 42;
+            if (layout === 'poster_frame_border' || layout === 'swiss_modular_grid') {
+                ctx.strokeStyle = pal.primary + '88';
+                ctx.lineWidth = layout === 'poster_frame_border' ? 6 : 1.5;
+                ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+            }
+
+            // 7. Typography Layer (Zero overlap, clean margins across all aspect ratios)
+            if (typoClean !== 'blank_template' && (djName || eventTitle || eventMeta)) {
+                const safeW = W - pad * 2.4;
+                let headTemplate = '800 {size}px "Bricolage Grotesque", sans-serif';
+                if (typoStyle === 'luxury_editorial_serif') headTemplate = 'italic 400 {size}px "Instrument Serif", serif';
+                else if (typoStyle === 'brutalist_industrial' || typoStyle === 'stretched_kinetic') headTemplate = '800 {size}px "Big Shoulders Display", sans-serif';
+                else if (typoStyle === 'stencil_warehouse') headTemplate = '700 {size}px "JetBrains Mono", monospace';
+
+                const metaY = H - pad - 24;
+                const startSize = Math.round(Math.min(W, H) * (typoPlacement === 'overlapping_center' ? 0.12 : 0.102));
+                const fittedHeadSize = djName
+                    ? fitCanvasFont(ctx, djName.toUpperCase(), safeW, startSize, 24, headTemplate)
+                    : 0;
+                const subStartSize = Math.max(16, Math.round(Math.min(W, H) * 0.034));
+                const fittedSubSize = eventTitle
+                    ? fitCanvasFont(ctx, eventTitle.toUpperCase(), safeW, subStartSize, 13, '700 {size}px "Inter", sans-serif')
+                    : 0;
+
+                const subGap = djName ? Math.round(fittedHeadSize * 0.62 + fittedSubSize * 0.6 + 14) : 0;
+                let headY = Math.max(pad + 52, H * 0.16);
+                let subY = headY + subGap;
+
+                if (typoPlacement === 'bottom_stack') {
+                    subY = metaY - (eventMeta ? 48 : 16);
+                    headY = djName ? subY - subGap : subY;
+                } else if (typoPlacement === 'overlapping_center') {
+                    headY = H * 0.49;
+                    subY = headY + subGap;
+                } else if (typoPlacement === 'split_top_bottom_heavy') {
+                    headY = Math.max(pad + 52, H * 0.16);
+                    subY = metaY - (eventMeta ? 50 : 18);
+                }
+
+                // Subtle protective contrast scrims behind text zones
+                const drawZoneScrim = (cy, height) => {
+                    const top = cy - height / 2;
+                    const g = ctx.createLinearGradient(0, top, 0, top + height);
+                    g.addColorStop(0, 'rgba(6,7,11,0)');
+                    g.addColorStop(0.45, 'rgba(6,7,11,0.62)');
+                    g.addColorStop(1, 'rgba(6,7,11,0)');
+                    ctx.fillStyle = g;
+                    ctx.fillRect(0, top, W, height);
+                };
+
+                if (djName) drawZoneScrim(headY, fittedHeadSize * 1.9);
+                if (eventTitle && typoPlacement === 'split_top_bottom_heavy') drawZoneScrim(subY, 76);
+
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                if (djName) {
+                    fitCanvasFont(ctx, djName.toUpperCase(), safeW, startSize, 24, headTemplate);
+                    if (typoStyle === 'neon_tube_glow' || typoStyle === 'liquid_chrome_3d_type') {
+                        ctx.shadowColor = pal.primary;
+                        ctx.shadowBlur = 22;
+                    }
+                    const textGrad = ctx.createLinearGradient(W * 0.2, headY - 30, W * 0.8, headY + 30);
+                    textGrad.addColorStop(0, pal.text);
+                    textGrad.addColorStop(1, pal.primary);
+                    ctx.fillStyle = textGrad;
+                    ctx.fillText(djName.toUpperCase(), W / 2, headY);
+                    ctx.shadowBlur = 0;
+                }
+
+                if (eventTitle) {
+                    fitCanvasFont(ctx, eventTitle.toUpperCase(), safeW, subStartSize, 13, '700 {size}px "Inter", sans-serif');
+                    ctx.fillStyle = pal.secondary;
+                    ctx.fillText(eventTitle.toUpperCase(), W / 2, subY);
+                }
+
+                if (eventMeta) {
+                    const metaBg = ctx.createLinearGradient(0, metaY - 26, 0, H);
+                    metaBg.addColorStop(0, 'rgba(6,7,11,0)');
+                    metaBg.addColorStop(0.5, 'rgba(6,7,11,0.84)');
+                    ctx.fillStyle = metaBg;
+                    ctx.fillRect(0, metaY - 26, W, H - (metaY - 26));
+
+                    fitCanvasFont(ctx, eventMeta.toUpperCase(), safeW, 18, 11, '500 {size}px "JetBrains Mono", monospace');
+                    ctx.fillStyle = pal.muted;
+                    ctx.fillText(eventMeta.toUpperCase(), W / 2, metaY);
+                }
+            }
+
+            // 8. Museum Registration Grid Overlay
+            if (showGrid) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+                drawRegistrationCross(ctx, pad, pad, 10, pal.primary);
+                drawRegistrationCross(ctx, W - pad, pad, 10, pal.primary);
+                drawRegistrationCross(ctx, pad, H - pad, 10, pal.primary);
+                drawRegistrationCross(ctx, W - pad, H - pad, 10, pal.primary);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+                ctx.font = '500 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`SPEC // ${ratio} // ${currentMode.toUpperCase()}`, pad + 14, pad - 14);
+                ctx.restore();
+            }
+        }
+
+        function downloadCanvasPng() {
+            const canvas = document.getElementById('posterBlueprintCanvas');
+            if (!canvas) return;
+            const ratio = (document.getElementById('aspectRatio') && document.getElementById('aspectRatio').value) || '4:5';
+            const link = document.createElement('a');
+            link.download = `dj-poster-blueprint-${ratio.replace(':', 'x')}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('⬇️ Canvas макетът е свален като PNG!');
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             initCustomSelects();
             populateSelects();
             switchMode('ref_photo');
             resetCurrentMode(true);
             syncAllCustomSelects();
+            renderPosterCanvas();
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => renderPosterCanvas());
+            }
         });
     </script>
 </body>
